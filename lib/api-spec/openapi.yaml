@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Wedding Planner API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: packages
+    description: Wedding packages
+  - name: gallery
+    description: Gallery items
+  - name: testimonials
+    description: Client testimonials
+  - name: inquiries
+    description: Contact/inquiry submissions
+  - name: services
+    description: Services offered
+  - name: blog
+    description: Blog posts
+  - name: stats
+    description: Dashboard statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,143 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /packages:
+    get:
+      operationId: listPackages
+      tags: [packages]
+      summary: List all wedding packages
+      responses:
+        "200":
+          description: List of packages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Package"
+
+  /services:
+    get:
+      operationId: listServices
+      tags: [services]
+      summary: List all services
+      responses:
+        "200":
+          description: List of services
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Service"
+
+  /gallery:
+    get:
+      operationId: listGallery
+      tags: [gallery]
+      summary: List gallery items
+      parameters:
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of gallery items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GalleryItem"
+
+  /testimonials:
+    get:
+      operationId: listTestimonials
+      tags: [testimonials]
+      summary: List all testimonials
+      responses:
+        "200":
+          description: List of testimonials
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Testimonial"
+
+  /blog:
+    get:
+      operationId: listBlogPosts
+      tags: [blog]
+      summary: List all blog posts
+      responses:
+        "200":
+          description: List of blog posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlogPost"
+
+  /blog/{id}:
+    get:
+      operationId: getBlogPost
+      tags: [blog]
+      summary: Get a single blog post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlogPost"
+        "404":
+          description: Not found
+
+  /inquiries:
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Submit a wedding inquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInquiryBody"
+      responses:
+        "201":
+          description: Inquiry submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inquiry"
+        "400":
+          description: Validation error
+
+  /stats:
+    get:
+      operationId: getStats
+      tags: [stats]
+      summary: Get summary statistics for the landing page
+      responses:
+        "200":
+          description: Stats summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +185,206 @@ components:
       required:
         - status
 
+    Package:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        tagline:
+          type: string
+        price:
+          type: integer
+        description:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+        popular:
+          type: boolean
+        imageUrl:
+          type: string
+      required:
+        - id
+        - name
+        - tagline
+        - price
+        - description
+        - features
+        - popular
+
+    Service:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        iconName:
+          type: string
+        imageUrl:
+          type: string
+      required:
+        - id
+        - name
+        - description
+        - iconName
+
+    GalleryItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        imageUrl:
+          type: string
+        caption:
+          type: string
+        category:
+          type: string
+        coupleNames:
+          type: string
+        weddingDate:
+          type: string
+      required:
+        - id
+        - imageUrl
+        - caption
+        - category
+
+    Testimonial:
+      type: object
+      properties:
+        id:
+          type: integer
+        coupleNames:
+          type: string
+        weddingDate:
+          type: string
+        quote:
+          type: string
+        rating:
+          type: integer
+        imageUrl:
+          type: string
+        location:
+          type: string
+      required:
+        - id
+        - coupleNames
+        - weddingDate
+        - quote
+        - rating
+        - location
+
+    BlogPost:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        excerpt:
+          type: string
+        content:
+          type: string
+        imageUrl:
+          type: string
+        category:
+          type: string
+        publishedAt:
+          type: string
+        readingTimeMinutes:
+          type: integer
+      required:
+        - id
+        - title
+        - slug
+        - excerpt
+        - category
+        - publishedAt
+        - readingTimeMinutes
+
+    CreateInquiryBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        weddingDate:
+          type: string
+        guestCount:
+          type: integer
+        packageId:
+          type: integer
+        message:
+          type: string
+        venue:
+          type: string
+      required:
+        - name
+        - email
+        - weddingDate
+        - message
+
+    Inquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        weddingDate:
+          type: string
+        guestCount:
+          type: integer
+        packageId:
+          type: integer
+        message:
+          type: string
+        venue:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - weddingDate
+        - message
+        - status
+        - createdAt
+
+    Stats:
+      type: object
+      properties:
+        weddingsPlanned:
+          type: integer
+        yearsExperience:
+          type: integer
+        happyCouples:
+          type: integer
+        averageRating:
+          type: number
+        countriesServed:
+          type: integer
+      required:
+        - weddingsPlanned
+        - yearsExperience
+        - happyCouples
+        - averageRating
+        - countriesServed

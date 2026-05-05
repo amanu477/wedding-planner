@@ -1,2 +1,12 @@
 export * from "./generated/api";
-export * from "./generated/types";
+export type {
+  BlogPost,
+  GalleryItem,
+  HealthStatus,
+  Inquiry,
+  ListGalleryParams,
+  Package,
+  Service,
+  Stats,
+  Testimonial,
+} from "./generated/types";
